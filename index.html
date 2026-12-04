@@ -13,7 +13,7 @@
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<style>
+<style>[hidden]{display:none!important}
 :root{--bg:#0b1220;--card:#131c30;--ink:#eef2fb;--mut:#9fb0cf;--acc:#f7931a;--line:#24324f}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap;gap:8px}
@@ -102,9 +102,9 @@ async function loadAll(){
  const {data:{user}}=await sb.auth.getUser();if(!user)return null;
  const me=(await sb.from("profiles").select("*").eq("id",user.id).single()).data||{};
  const all=(await sb.from("orders").select("*").order("created_at",{ascending:false})).data||[];
- const mine=all.filter(o=>o.user_id==user.id);
+ all.forEach(o=>{o.created=o.created_at});const mine=all.filter(o=>o.user_id==user.id);
  const r={isAdmin:!!me.is_admin,statuses:STAT,me:{email:user.email,name:me.name||"",country:me.country||"",phone:me.phone||""},orders:mine};
- if(me.is_admin){r.allOrders=all.slice().reverse();r.clients=(await sb.from("profiles").select("*")).data||[]}
+ if(me.is_admin){r.clients=(await sb.from("profiles").select("*")).data||[];r.clients.forEach(c=>{c.created=c.created_at;c.lastLogin="-"});const em={};r.clients.forEach(c=>em[c.id]=c.email);all.forEach(o=>{o.email=String(em[o.user_id]||"").toLowerCase()});r.allOrders=all.slice().reverse()}
  return r}
 async function boot(){try{D=await loadAll();if(D)render();else signedOut()}catch(e){signedOut()}}
 function signedOut(){D=null;$("#dash").style.display="none";$("#out").hidden=true;$("#loginbtn").style.display="";$("#auth").style.display="";$("#who").textContent=""}
